@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <section class="profile-card">
+        <div class="profile-avatar-wrap">
+            <img src="{{ profile_user.avatar_url }}" alt="{{ profile_user.username }}" class="avatar avatar-xl">
+        </div>
+
+        <div class="profile-info">
+            <div class="profile-top-row">
+                <h1 class="profile-username">{{ profile_user.username }}</h1>
+                {% if is_own_profile %}
+                    <a href="{% url 'edit_profile' %}" class="btn btn-secondary btn-sm">Edit Profile</a>
+                    <a href="{% url 'create_post' %}" class="btn btn-primary btn-sm">+ New Post</a>
+                {% else %}
+                    <button
+                        type="button"
+                        class="btn btn-sm follow-btn {% if is_following %}btn-secondary following{% else %}btn-primary{% endif %}"
+                        data-follow-url="{% url 'toggle_follow' profile_user.username %}"
+                        data-username="{{ profile_user.username }}"
+                        data-followers-counter="profile-followers-count"
+                    >
+                        {% if is_following %}Following{% else %}Follow{% endif %}
+                    </button>
+                {% endif %}
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <strong>{{ posts_count }}</strong>
+                    <span>Posts</span>
+                </div>
+                <a href="{% url 'followers_list' profile_user.username %}" class="stat-item stat-link">
+                    <strong id="profile-followers-count">{{ followers_count }}</strong>
+                    <span>Followers</span>
+                </a>
+                <a href="{% url 'following_list' profile_user.username %}" class="stat-item stat-link">
+                    <strong>{{ following_count }}</strong>
+                    <span>Following</span>
+                </a>
+            </div>
+
+            <div class="profile-bio-block">
+                {% if profile_user.get_full_name %}
+                    <p class="profile-fullname">{{ profile_user.get_full_name }}</p>
+                {% endif %}
+                {% if profile_user.bio %}
+                    <p class="profile-bio">{{ profile_user.bio }}</p>
+                {% else %}
+                    <p class="profile-bio muted-text">No bio yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-posts-section">
+        <h2 class="section-title">Posts</h2>
+        {% if posts %}
+            <div class="posts-stack">
+                {% for post in posts %}
+                    <article class="post-card" id="post-{{ post.pk }}" data-post-id="{{ post.pk }}">
+                        <header class="post-header">
+                            <div class="post-author">
+                                <img src="{{ post.user.avatar_url }}" alt="{{ post.user.username }}" class="avatar avatar-md">
+                                <div>
+                                    <span class="author-username">{{ post.user.username }}</span>
+                                    <span class="post-time">{{ post.created_at|date:"M d, Y" }} &middot; {{ post.created_at|timesince }} ago</span>
+                                </div>
+                            </div>
+                            {% if is_own_profile %}
+                                <div class="post-owner-actions">
+                                    <a href="{% url 'edit_post' post.pk %}" class="btn btn-ghost btn-xs">Edit</a>
+                                    <form method="post" action="{% url 'delete_post' post.pk %}" class="inline-form delete-post-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger-ghost btn-xs">Delete</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </header>
+
+                        <div class="post-media">
+                            <img src="{{ post.image.url }}" alt="{{ post.caption|default:'Post image' }}" loading="lazy">
+                        </div>
+
+                        <div class="post-body">
+                            <div class="post-actions">
+                                <button
+                                    type="button"
+                                    class="action-btn like-btn {% if post.is_liked %}liked{% endif %}"
+                                    data-like-url="{% url 'toggle_like' post.pk %}"
+                                    aria-label="Like post"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="{% if post.is_liked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                    <span class="like-count">{{ post.likes_count }}</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="action-btn comment-focus-btn"
+                                    data-target="comment-input-{{ post.pk }}"
+                                    aria-label="Comment on post"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                                    </svg>
+                                    <span class="comment-count" data-comment-count-for="{{ post.pk }}">{{ post.comments_count }}</span>
+                                </button>
+                            </div>
+
+                            {% if post.caption %}
+                                <p class="post-caption">
+                                    <span class="caption-user">{{ post.user.username }}</span>
+                                    {{ post.caption }}
+                                </p>
+                            {% endif %}
+
+                            <div class="comments-section">
+                                <ul class="comments-list" id="comments-list-{{ post.pk }}">
+                                    {% for comment in post.comments.all %}
+                                        <li class="comment-item" id="comment-{{ comment.pk }}">
+                                            <a href="{% url 'profile' comment.user.username %}" class="comment-avatar-link">
+                                                <img src="{{ comment.user.avatar_url }}" alt="{{ comment.user.username }}" class="avatar avatar-xs">
+                                            </a>
+                                            <div class="comment-content">
+                                                <div class="comment-line">
+                                                    <a href="{% url 'profile' comment.user.username %}" class="comment-author">{{ comment.user.username }}</a>
+                                                    <span class="comment-text">{{ comment.content }}</span>
+                                                </div>
+                                                <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+                                            </div>
+                                            {% if comment.user == request.user %}
+                                                <button
+                                                    type="button"
+                                                    class="comment-delete-btn"
+                                                    data-delete-comment-url="{% url 'delete_comment' comment.pk %}"
+                                                    data-post-id="{{ post.pk }}"
+                                                    title="Delete comment"
+                                                    aria-label="Delete comment"
+                                                >&times;</button>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+
+                                <form
+                                    method="post"
+                                    action="{% url 'add_comment' post.pk %}"
+                                    class="comment-form"
+                                    data-post-id="{{ post.pk }}"
+                                >
+                                    {% csrf_token %}
+                                    <input
+                                        type="text"
+                                        name="content"
+                                        id="comment-input-{{ post.pk }}"
+                                        class="comment-input"
+                                        placeholder="Add a comment..."
+                                        maxlength="1000"
+                                        required
+                                    >
+                                    <button type="submit" class="btn btn-link btn-xs">Post</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No posts yet</h2>
+                <p>{% if is_own_profile %}Share your first photo!{% else %}{{ profile_user.username }} hasn't posted yet.{% endif %}</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

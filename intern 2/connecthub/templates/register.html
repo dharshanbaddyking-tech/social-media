@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | ConnectHub{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card auth-card-wide">
+    <div class="auth-header">
+        <div class="brand-logo brand-logo-lg">
+            <span class="brand-icon">CH</span>
+            <span class="brand-text">ConnectHub</span>
+        </div>
+        <p class="auth-subtitle">Join ConnectHub to share photos and follow creators.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="auth-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-group {% if field.name == 'profile_picture' or field.name == 'email' %}form-group-full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="field-help">{{ field.help_text|safe }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <span class="field-error">{{ field.errors|striptags }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+        <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </div>
+</div>
+{% endblock %}

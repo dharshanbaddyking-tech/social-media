@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | ConnectHub{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="brand-logo brand-logo-lg">
+            <span class="brand-icon">CH</span>
+            <span class="brand-text">ConnectHub</span>
+        </div>
+        <p class="auth-subtitle">Sign in to share moments and connect with friends.</p>
+    </div>
+
+    <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <span class="field-error">{{ field.errors|striptags }}</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+        <p>Don't have an account? <a href="{% url 'register' %}">Create one</a></p>
+    </div>
+</div>
+{% endblock %}

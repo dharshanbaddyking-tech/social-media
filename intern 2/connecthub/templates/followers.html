@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if list_type == 'followers' %}{{ profile_user.username }}'s Followers{% else %}{{ profile_user.username }} is Following{% endif %} | ConnectHub
+{% endblock %}
+
+{% block content %}
+<div class="list-page-container">
+    <div class="page-header">
+        <div>
+            <h1>
+                {% if list_type == 'followers' %}
+                    Followers
+                {% else %}
+                    Following
+                {% endif %}
+            </h1>
+            <p class="muted-text">
+                <a href="{% url 'profile' profile_user.username %}">@{{ profile_user.username }}</a>
+            </p>
+        </div>
+        <a href="{% url 'profile' profile_user.username %}" class="btn btn-secondary btn-sm">Back to Profile</a>
+    </div>
+
+    {% if users %}
+        <div class="user-list-card card">
+            <ul class="user-list">
+                {% for item_user in users %}
+                    <li class="user-list-item">
+                        <a href="{% url 'profile' item_user.username %}" class="user-list-link">
+                            <img src="{{ item_user.avatar_url }}" alt="{{ item_user.username }}" class="avatar avatar-md">
+                            <div>
+                                <strong class="user-list-username">{{ item_user.username }}</strong>
+                                <span class="user-list-sub">
+                                    {{ item_user.display_name }} &middot; {{ item_user.followers_total }} followers
+                                </span>
+                            </div>
+                        </a>
+
+                        {% if item_user != request.user %}
+                            <button
+                                type="button"
+                                class="btn btn-sm follow-btn {% if item_user.pk in following_ids %}btn-secondary following{% else %}btn-primary{% endif %}"
+                                data-follow-url="{% url 'toggle_follow' item_user.username %}"
+                                data-username="{{ item_user.username }}"
+                            >
+                                {% if item_user.pk in following_ids %}Following{% else %}Follow{% endif %}
+                            </button>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>
+                {% if list_type == 'followers' %}
+                    No followers yet
+                {% else %}
+                    Not following anyone yet
+                {% endif %}
+            </h2>
+            <p>Discover people to connect with on ConnectHub.</p>
+            <a href="{% url 'search' %}" class="btn btn-primary">Find People</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="card form-card">
+        <div class="card-header">
+            <h1>Edit Profile</h1>
+            <p class="muted-text">Update your public profile details and avatar.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="styled-form" novalidate>
+            {% csrf_token %}
+
+            <div class="avatar-preview-row">
+                <img src="{{ request.user.avatar_url }}" alt="{{ request.user.username }}" id="avatar-preview" class="avatar avatar-xl">
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <p class="muted-text">JPG, PNG, GIF or WEBP up to 5 MB.</p>
+                </div>
+            </div>
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class="field-error">{{ field.errors|striptags }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <a href="{% url 'profile' request.user.username %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

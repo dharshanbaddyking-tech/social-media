@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Users | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="list-page-container">
+    <div class="page-header">
+        <h1>Search People</h1>
+    </div>
+
+    <form method="get" action="{% url 'search' %}" class="search-bar-form">
+        <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search by username or name..."
+                class="search-input"
+                autofocus
+            >
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    {% if users %}
+        <div class="user-list-card card">
+            <ul class="user-list">
+                {% for found_user in users %}
+                    <li class="user-list-item">
+                        <a href="{% url 'profile' found_user.username %}" class="user-list-link">
+                            <img src="{{ found_user.avatar_url }}" alt="{{ found_user.username }}" class="avatar avatar-md">
+                            <div>
+                                <strong class="user-list-username">{{ found_user.username }}</strong>
+                                <span class="user-list-sub">
+                                    {{ found_user.display_name }} &middot; {{ found_user.followers_total }} followers &middot; {{ found_user.posts_total }} posts
+                                </span>
+                            </div>
+                        </a>
+                        <button
+                            type="button"
+                            class="btn btn-sm follow-btn {% if found_user.pk in following_ids %}btn-secondary following{% else %}btn-primary{% endif %}"
+                            data-follow-url="{% url 'toggle_follow' found_user.username %}"
+                            data-username="{{ found_user.username }}"
+                        >
+                            {% if found_user.pk in following_ids %}Following{% else %}Follow{% endif %}
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>No users found</h2>
+            <p>{% if query %}No profiles matched "{{ query }}".{% else %}No other registered users yet.{% endif %}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
